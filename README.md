@@ -94,6 +94,8 @@ name may be empty (`4,;5,;…`).
 
 When the number of saved games in `data/matches/` doesn't match the export, `stats`
 first re-exports all games (also when a saved game was edited after the last export) to `data/exports/` (`*_data_dump.csv` and `*_data.json`).
+Every time you run `stats`, all saved games are checked first and any line that is not a valid
+event (and is therefore skipped) is listed with its game and line number.
 
 ## Entering events
 

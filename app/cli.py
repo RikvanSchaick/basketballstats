@@ -245,7 +245,24 @@ def cmd_open() -> Match | None:
   return m
 
 
+def warn_invalid_matches() -> None:
+  """List every line in the saved matches that is not a valid event."""
+  problems = []
+  for path in paths.match_files():
+    bad = Match.invalid_lines(path.read_text().splitlines())
+    problems += [f"{path.name} line {number}: {line}" for number, line in bad]
+  if problems:
+    print(
+      style.message(
+        "INVALID LINES",
+        f"{len(problems)} lines in saved games are not valid events and are skipped:",
+        *(f"  {problem}" for problem in problems),
+      )
+    )
+
+
 def cmd_stats() -> str:
+  warn_invalid_matches()
   d = Data()
   if not d.n_exports():
     d.read(prnt=False)
