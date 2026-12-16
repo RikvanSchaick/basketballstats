@@ -1,6 +1,7 @@
 import contextlib
 import io
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from app import cli, prompt
@@ -180,13 +181,28 @@ class MenuKeyFlowTests(unittest.TestCase):
   def test_stats_menu_keys(self):
     data = mock.Mock()
     data.n_exports.return_value = True
+    team_pdf = Path("Team_stats.pdf")
+    player_pdf = Path("Player_stats.pdf")
     with (
       mock.patch.object(cli, "Data", return_value=data),
       mock.patch.object(cli, "StatsReport") as report,
+      mock.patch.object(cli.sys, "platform", "darwin"),
+      mock.patch.object(cli.subprocess, "run") as run,
     ):
-      output = run_app("s", "t", "p", "z", "e")
-    report.return_value.export_team_stats.assert_called_once()
+      report.return_value.export_team_stats.return_value = team_pdf
+      report.return_value.export_player_stats.return_value = player_pdf
+      output = run_app("s", "t", "o", "p", "f", "t", "", "z", "e")
+    self.assertEqual(report.return_value.export_team_stats.call_count, 2)
     report.return_value.export_player_stats.assert_called_once()
+    self.assertEqual(
+      [c.args[0] for c in run.call_args_list],
+      [
+        ["open", "-a", "Preview", str(team_pdf)],
+        ["open", "-R", str(player_pdf)],
+      ],
+    )
+    self.assertIn("team stats saved as", output)
+    self.assertIn("player stats saved as", output)
     self.assertIn("unknown command 'z'", output)
 
 

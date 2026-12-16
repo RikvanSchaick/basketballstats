@@ -1,6 +1,7 @@
 from app.stats.stats import Stats
 from fpdf import FPDF
 from datetime import datetime
+from pathlib import Path
 import pandas as pd
 from app import paths
 
@@ -366,9 +367,11 @@ class StatsReport:
         "PTS/[2*(FGA+0.44*FTA)]",
       )
 
-  def pdf_export(self, name: str) -> None:
+  def pdf_export(self, name: str) -> Path:
     self.footer()
-    self.pdf.output(paths.EXPORTS / f"{name}.pdf")
+    pdf = paths.EXPORTS / f"{name}.pdf"
+    self.pdf.output(pdf)
+    return pdf
 
   def seasons_range(self, mindate: datetime, maxdate: datetime) -> tuple[int, int]:
     firstseason = mindate.year - 1 if mindate.month < 8 else mindate.year
@@ -791,7 +794,7 @@ class StatsReport:
         for datum in data_row:
           row.cell(datum)
 
-  def export_team_stats(self) -> None:
+  def export_team_stats(self) -> Path:
     total = Stats()
     total.load()
     self.team = total.select_team()
@@ -818,7 +821,7 @@ class StatsReport:
       self.team_stats_page(stats=seasonal)
 
     self.pdf_glossary()
-    self.pdf_export(name=f"{self.team}_stats")
+    return self.pdf_export(name=f"{self.team}_stats")
 
   def player_career_page(self, stats: Stats) -> None:
     highs = stats.careerhighs()
@@ -1576,7 +1579,7 @@ class StatsReport:
         align="R",
       )
 
-  def export_player_stats(self) -> None:
+  def export_player_stats(self) -> Path:
     total = Stats()
     total.load()
     self.player, self.team = total.select_player()
@@ -1608,4 +1611,4 @@ class StatsReport:
       self.player_season_page(stats=seasonal)
 
     self.pdf_glossary()
-    self.pdf_export(name=f"{self.player}_stats")
+    return self.pdf_export(name=f"{self.player}_stats")

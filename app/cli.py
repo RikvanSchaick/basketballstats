@@ -275,9 +275,9 @@ def cmd_stats() -> str:
     if command in {"back", "exit"}:
       return command
     elif command == "team":
-      StatsReport().export_team_stats()
+      offer_pdf("team stats", StatsReport().export_team_stats())
     elif command == "player":
-      StatsReport().export_player_stats()
+      offer_pdf("player stats", StatsReport().export_player_stats())
     else:
       answer_menu("stats", command)
 
@@ -397,32 +397,36 @@ def cmd_save(m: Match) -> None:
   shutil.copyfile(paths.HISTORY, target)
 
 
+def offer_pdf(what: str, pdf) -> None:
+  """Say where a PDF was saved and offer to open it in Preview or show it in Finder."""
+  print(
+    "\n"
+    + style.body(f"{what} saved as ")
+    + style.link(pdf.name, pdf)
+    + style.body(":")
+  )
+  if sys.platform != "darwin":
+    return
+  items = [
+    ("o", "preview", "open in Preview"),
+    ("f", "finder", "show in Finder"),
+    (ENTER_KEY, "skip", "do nothing"),
+  ]
+  print(style.menu(None, items))
+  choice = read_menu_choice({key: name for key, name, _ in items})
+  if choice == "preview":
+    subprocess.run(["open", "-a", "Preview", str(pdf)], check=False)
+  elif choice == "finder":
+    subprocess.run(["open", "-R", str(pdf)], check=False)
+
+
 def cmd_report(m: Match) -> None:
   if input(f"want to make a game report of match {m.matchID}? (y/n) ") == "y":
     gamebook = GameReport(m)
     quarters = m.all_quarters()
     gamebook.make_txt(quarters)
     gamebook.make_pdf(quarters)
-    pdf = paths.GAMEBOOKS_PDF / f"{m.matchID}_gamebook.pdf"
-    print(
-      "\n"
-      + style.body("gamebook saved as ")
-      + style.link(pdf.name, pdf)
-      + style.body(":")
-    )
-    if sys.platform != "darwin":
-      return
-    items = [
-      ("o", "preview", "open in Preview"),
-      ("f", "finder", "show in Finder"),
-      (ENTER_KEY, "skip", "do nothing"),
-    ]
-    print(style.menu(None, items))
-    choice = read_menu_choice({key: name for key, name, _ in items})
-    if choice == "preview":
-      subprocess.run(["open", "-a", "Preview", str(pdf)], check=False)
-    elif choice == "finder":
-      subprocess.run(["open", "-R", str(pdf)], check=False)
+    offer_pdf("gamebook", paths.GAMEBOOKS_PDF / f"{m.matchID}_gamebook.pdf")
 
 
 MATCH_COMMANDS = {
