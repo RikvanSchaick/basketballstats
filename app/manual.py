@@ -39,7 +39,7 @@ START MENU
                (dd-mm-yyyy), time (HH:MM), location and both rosters.
                A roster is number,name;number,name;... with at least 6 players,
                e.g. 4,Jan;5,Piet;6,Kees;7,Joost;9,Bas;12,Tim
-  [o] open     Open a saved game from data/matches/ by its game ID.
+  [o] open     Open a saved game from the season folders in data/matches/ by its game ID.
   [s] stats    Season stats per team or player, as PDF in data/exports/.
   [e] exit     Quit.
 
@@ -54,7 +54,7 @@ GAME MENU
   [o] overview   Score and team totals of chosen quarters.
   [g] gamelog    All events of chosen quarters (play-by-play).
   [x] boxscore   Boxscore of chosen quarters.
-  [s] save       Store the game as data/matches/<game ID>.txt. Do this before
+  [s] save       Store the game as data/matches/<season>/<team>/<game ID>.txt. Do this before
                  you quit!
   [r] report     Make a gamebook (txt + pdf) in data/gamebooks/.
   [b] back       Return to START MENU. Save first to keep this game by its ID.

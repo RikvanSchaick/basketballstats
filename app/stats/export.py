@@ -5,7 +5,6 @@ from app.model.terminology import actions_code, quarter_code
 
 from tqdm import tqdm
 import pandas as pd
-import os
 from app import paths
 
 
@@ -117,25 +116,17 @@ class Data:
     self.matches = []
 
   def files(self):
-    file_list = []
-    for filename in os.listdir(paths.MATCHES):
-      if filename.endswith(".txt") and filename not in ("history.txt", "test.txt"):
-        file_list.append(filename)
-    file_list.sort(key=lambda x: int(os.path.splitext(x)[0][:6]))
-    return file_list
+    return paths.match_files()
 
   def read(self, prnt=True) -> None:
-    file_list = self.files()
-    for filename in file_list:
-      if filename.endswith(".txt") and not filename == "history.txt":
-        with open(paths.MATCHES / filename, "r") as f:
-          lines = f.read().splitlines()
-        m = Match.from_history(lines)
-        if prnt:
-          print(
-            f"selected match {m.matchID} with {len(lines) - 8} written lines and {len(m.events)} added events"
-          )
-        self.matches.append(m)
+    for path in self.files():
+      lines = path.read_text().splitlines()
+      m = Match.from_history(lines)
+      if prnt:
+        print(
+          f"selected match {m.matchID} with {len(lines) - 8} written lines and {len(m.events)} added events"
+        )
+      self.matches.append(m)
 
     if prnt:
       print(f"\nadded a total of {len(self.matches)} matches\n")
@@ -554,10 +545,15 @@ class Data:
 
       self.df_playbyplay.loc[len(self.df_playbyplay.index)] = play
 
-  def n_exports(self) -> int:
+  def n_exports(self) -> bool:
+    """True when the export has every saved match and none was edited since."""
     file_list = self.files()
-    exports = pd.read_csv(paths.EXPORTS / "match_data_dump.csv")
-    return len(exports) == len(file_list)
+    dump = paths.EXPORTS / "match_data_dump.csv"
+    exports = pd.read_csv(dump)
+    exported_at = dump.stat().st_mtime
+    return len(exports) == len(file_list) and all(
+      f.stat().st_mtime <= exported_at for f in file_list
+    )
 
   def add_data(self) -> None:
     for match in tqdm(self.matches):

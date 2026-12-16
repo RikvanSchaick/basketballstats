@@ -19,7 +19,6 @@ from app.prompt import (
 )
 from app import manual, style
 import argparse
-import os
 import re
 from app import paths
 import shutil
@@ -223,11 +222,9 @@ def cmd_create() -> Match:
 
 
 def cmd_open() -> Match | None:
-  matches = []
-  for file in os.listdir(paths.MATCHES):
-    if file.endswith(".txt") and not file == "history.txt":
-      matches.append(file.split(".")[0])
-      print("game " + file.split(".")[0])
+  matches = [f.stem for f in paths.match_files()]
+  for match_id in matches:
+    print("game " + match_id)
 
   if len(matches) == 0:
     print("no matches found")
@@ -374,12 +371,13 @@ def warn_invalid_lines(lines: list, name: str) -> None:
 
 def cmd_save(m: Match) -> None:
   warn_invalid_lines(read_history(), "history.txt")
-  if os.path.isfile(paths.match_file(m.matchID)):
+  target = paths.match_file(m.matchID)
+  if target.is_file():
     print(f"match is already saved under {m.matchID}.txt")
-    if input("overwrite existing file? (y/n) ") == "y":
-      shutil.copyfile(paths.HISTORY, paths.match_file(m.matchID))
-  else:
-    shutil.copyfile(paths.HISTORY, paths.match_file(m.matchID))
+    if input("overwrite existing file? (y/n) ") != "y":
+      return
+  target.parent.mkdir(parents=True, exist_ok=True)
+  shutil.copyfile(paths.HISTORY, target)
 
 
 def cmd_report(m: Match) -> None:

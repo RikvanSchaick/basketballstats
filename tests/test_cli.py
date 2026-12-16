@@ -12,7 +12,8 @@ class SelectTests(unittest.TestCase):
     with tempfile.TemporaryDirectory() as tmp:
       matches = Path(tmp)
       history = matches / "history.txt"
-      match = matches / "1234.txt"
+      match = matches / "2026-2027" / "MSE1" / "1234.txt"
+      match.parent.mkdir(parents=True)
       home = ";".join(f"{number},Home {number}" for number in range(1, 7))
       away = ";".join(f"{number},Away {number}" for number in range(1, 7))
       contents = "\n".join(
@@ -35,7 +36,8 @@ class SelectTests(unittest.TestCase):
     with tempfile.TemporaryDirectory() as tmp:
       matches = Path(tmp)
       history = matches / "history.txt"
-      match = matches / "1234.txt"
+      match = matches / "2026-2027" / "MSE1" / "1234.txt"
+      match.parent.mkdir(parents=True)
       home = ";".join(f"{number},Home {number}" for number in range(1, 7))
       away = ";".join(f"{number},Away {number}" for number in range(1, 7))
       lines = ["1234", "Home", "Away", "date", "time", "location", home, away]

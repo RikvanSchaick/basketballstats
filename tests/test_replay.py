@@ -1,6 +1,6 @@
 """Replay saved matches and compare against the saved gamebooks.
 
-data/matches/*.txt and data/gamebooks/txt/ are mostly git-ignored, so these tests cover
+data/matches/<season>/ and data/gamebooks/txt/ are mostly git-ignored, so these tests cover
 whatever is present locally and skip when nothing is. The `test` match is a
 scratch file for manual testing and is left out.
 """
@@ -15,7 +15,7 @@ from app.reports.gamebook import GameReport
 from app.model.match import Match
 
 IGNORED = {"history", "test"}
-MATCHES = sorted(p for p in paths.MATCHES.glob("*.txt") if p.stem not in IGNORED)
+MATCHES = [p for p in paths.match_files() if p.stem not in IGNORED]
 GAMEBOOKS = sorted(
   p
   for p in paths.GAMEBOOKS_TXT.glob("*_gamebook.txt")

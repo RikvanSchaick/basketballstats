@@ -59,7 +59,7 @@ The QuickTime tracker also runs on its own, without the rest of the app:
 | Key | Command  | What it does                                                                         |
 | --- | -------- | ------------------------------------------------------------------------------------ |
 | `c` | `create` | Create a new game: game ID, home team, away team, date, time, location and rosters.  |
-| `o` | `open`   | Load a saved game from `data/matches/<gameId>.txt`.                                  |
+| `o` | `open`   | Load a saved game from the season folders in `data/matches/`.                        |
 | `s` | `stats`  | Season stats (see the stats menu).                                                    |
 | `h` | `help`   | Explain how the program works and what each command does.                            |
 | `e` | `exit`   | Quit.                                                                                |
@@ -76,7 +76,7 @@ name may be empty (`4,;5,;…`).
 | `o`     | `overview` | Overview of the chosen quarters (`1,2,3,4`, or Enter for all).           |
 | `g`     | `gamelog`  | Game log (all events) of the chosen quarters.                            |
 | `x`     | `boxscore` | Boxscore of the chosen quarters.                                         |
-| `s`     | `save`     | Save the game as `data/matches/<gameId>.txt` (asks before overwriting).  |
+| `s`     | `save`     | Save the game as `data/matches/<season>/<team>/<gameId>.txt` (asks to overwrite).|
 | `r`     | `report`   | Make a gamebook in `data/gamebooks/txt/` and `data/gamebooks/pdf/`.      |
 | `b`     | `back`     | Return to START MENU. Save first to keep this game by its ID.            |
 | `h`     | `help`     | Explain the game-menu commands.                                          |
@@ -93,7 +93,7 @@ name may be empty (`4,;5,;…`).
 | `e` | `exit`   | Quit.                                                  |
 
 When the number of saved games in `data/matches/` doesn't match the export, `stats`
-first re-exports all games to `data/exports/` (`*_data_dump.csv` and `*_data.json`).
+first re-exports all games (also when a saved game was edited after the last export) to `data/exports/` (`*_data_dump.csv` and `*_data.json`).
 
 ## Entering events
 
@@ -236,7 +236,7 @@ app/                    the program (python -m app)
     gameclock.py        GameClockTracker: game clock → event time for the app
     __main__.py         standalone tracker: python -m app.clock
 data/                   mostly git-ignored; missing folders are created when the app starts
-  matches/              <gameId>.txt per game + history.txt (working file)
+  matches/              <season>/<team>/<gameId>.txt per game + history.txt (working file)
   gamebooks/txt/        <gameId>_gamebook.txt
   gamebooks/pdf/        <gameId>_gamebook.pdf
   exports/              CSV/JSON dumps and stats PDFs
