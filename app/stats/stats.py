@@ -442,7 +442,6 @@ class Stats:
       )
     ]
     self.teamPlayerData = self.teamPlayerData[self.teamPlayerData["seconds"] != 0]
-    self.teamPlayerData = self.teamPlayerData.drop(["Unnamed: 0"], axis=1)
     self.teamPlayerData["minutes"] = (self.teamPlayerData["seconds"] / 60).apply(
       lambda x: int(x)
     )
